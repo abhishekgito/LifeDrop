@@ -2,13 +2,15 @@
 
 async function getData(url) {
     let response = await fetch(url);
+    if (!response.ok) throw new Error("Request failed");
     return await response.json();
 }
 
 // Show logged-in user's name.
 async function loadUser() {
-    let result = await getData("/api/me");
+    let result = await getData("/api/me").catch(() => null);
     let badge = document.getElementById("userBadge");
+    if (!result) { badge.textContent = "Unavailable"; return; }
 
     if (result.user) {
         badge.textContent = result.user.name;
@@ -19,7 +21,7 @@ async function loadUser() {
 
 // Show total donors, available donors and requests.
 async function loadStats() {
-    let result = await getData("/api/stats");
+    let result = await getData("/api/stats").catch(() => ({ total: "-", available: "-", requests: "-" }));
 
     document.getElementById("total").textContent = result.total;
     document.getElementById("available").textContent = result.available;
@@ -31,16 +33,19 @@ async function render() {
     let blood = document.getElementById("bloodFilter").value;
     let city = document.getElementById("cityFilter").value;
     let keyword = document.getElementById("keyword").value;
+    let area = document.getElementById("areaFilter").value.trim();
 
     let url = "/api/donors?blood=" + encodeURIComponent(blood) +
               "&city=" + encodeURIComponent(city) +
-              "&keyword=" + encodeURIComponent(keyword);
+              "&keyword=" + encodeURIComponent(keyword) +
+              "&area=" + encodeURIComponent(area);
 
-    let donors = await getData(url);
+    let donors = await getData(url).catch(() => null);
     let donorBox = document.getElementById("donors");
     let info = document.getElementById("info");
 
     donorBox.innerHTML = "";
+    if (!Array.isArray(donors)) { info.textContent = "Unable to load donors. Please try again."; return; }
 
     if (donors.length === 0) {
         info.textContent = "No donor found.";
@@ -76,10 +81,11 @@ async function render() {
 
 // Show all blood requests.
 async function loadRequests() {
-    let requests = await getData("/api/requests");
+    let requests = await getData("/api/requests").catch(() => null);
     let list = document.getElementById("requestList");
 
     list.innerHTML = "";
+    if (!Array.isArray(requests)) { list.textContent = "Unable to load requests. Please try again."; return; }
 
     if (requests.length === 0) {
         list.textContent = "No request found.";
@@ -124,9 +130,11 @@ if (requestForm) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(formData)
-        });
+        }).catch(() => null);
+        if (!response) return alert("Unable to reach the server. Please try again.");
 
-        let result = await response.json();
+        let result = await response.json().catch(() => null);
+        if (!result) return alert("Unexpected server response. Please try again.");
         alert(result.message);
 
         if (response.ok) {
@@ -153,3 +161,16 @@ if (document.getElementById("donors")) {
     render();
     loadRequests();
 }
+
+
+function openAreaMap() {
+    const city = document.getElementById("cityFilter").value;
+    const area = document.getElementById("areaFilter").value.trim();
+    if (!city || !area) {
+        document.getElementById("areaHint").textContent = "Select a city and enter an area first.";
+        return;
+    }
+    const query = encodeURIComponent(area + ", " + city);
+    window.open("https://www.google.com/maps/search/?api=1&query=" + query, "_blank", "noopener,noreferrer");
+}
+

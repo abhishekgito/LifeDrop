@@ -11,14 +11,15 @@ const app = express();
 const port = 3000;
 
 // Read form data sent from the website.
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "16kb" }));
+app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
 // Keep the login information for the user.
 app.use(session({
-    secret: process.env.SESSION_SECRET || "lifedrop_demo_secret",
+    secret: process.env.SESSION_SECRET || require("crypto").randomBytes(32).toString("hex"),
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax" }
 }));
 
 // Website files are kept inside the public folder.
@@ -38,6 +39,8 @@ function saveData(data) {
 
 // ---------------- USER SIGN UP ----------------
 app.post("/api/signup", async function (req, res) {
+    if (!req.body || Array.isArray(req.body)) return res.status(400).json({ message: "Invalid signup data." });
+    if (Object.values(req.body).some(value => typeof value !== "string")) return res.status(400).json({ message: "Invalid signup data." });
     let name = req.body.name;
     let email = req.body.email;
     let phone = req.body.phone;
@@ -59,6 +62,8 @@ app.post("/api/signup", async function (req, res) {
         return res.status(400).json({ message: "Both passwords are not same." });
     }
 
+    // Password is converted into a hash before saving.
+    let hashPassword = await bcrypt.hash(password, 10);
     let data = getData();
 
     let oldUser = data.users.find(function (user) {
@@ -69,8 +74,6 @@ app.post("/api/signup", async function (req, res) {
         return res.status(400).json({ message: "Email is already registered." });
     }
 
-    // Password is converted into a hash before saving.
-    let hashPassword = await bcrypt.hash(password, 10);
 
     let newUser = {
         id: Date.now().toString(),
@@ -99,6 +102,7 @@ app.post("/api/signup", async function (req, res) {
 
 // ---------------- USER LOGIN ----------------
 app.post("/api/login", async function (req, res) {
+    if (!req.body || typeof req.body.email !== "string" || typeof req.body.password !== "string") return res.status(400).json({ message: "Invalid login data." });
     let email = (req.body.email || "").toLowerCase();
     let password = req.body.password || "";
 
@@ -169,6 +173,7 @@ app.get("/api/donors", function (req, res) {
     let blood = req.query.blood || "";
     let city = req.query.city || "";
     let keyword = (req.query.keyword || "").toLowerCase();
+    let area = typeof req.query.area === "string" ? req.query.area.trim().toLowerCase() : "";
 
     let result = data.users.filter(function (user) {
         return user.role === "user" && user.available === true;
@@ -184,6 +189,9 @@ app.get("/api/donors", function (req, res) {
         result = result.filter(function (user) {
             return user.city === city;
         });
+    }
+    if (area !== "") {
+        result = result.filter(user => String(user.address || "").toLowerCase().includes(area));
     }
 
     if (keyword !== "") {
@@ -221,7 +229,7 @@ app.post("/api/requests", function (req, res) {
     let city = req.body.city;
     let units = Number(req.body.units);
 
-    if (!patient || !group || !hospital || !city || units < 1) {
+    if (!patient || !group || !hospital || !city || !Number.isInteger(units) || units < 1) {
         return res.status(400).json({ message: "Please enter correct details." });
     }
 
@@ -271,6 +279,6 @@ app.get("/api/stats", function (req, res) {
 });
 
 // Start the website.
-app.listen(port, function () {
-    console.log("LifeDrop is running at http://localhost:" + port);
+app.listen(port, "127.0.0.1", function () {
+    console.log("LifeDrop demo is running at http://127.0.0.1:" + port);
 });

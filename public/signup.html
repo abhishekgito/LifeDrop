@@ -1,4 +1,65 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>LifeDrop | Sign Up</title><link rel="stylesheet" href="style.css"></head>
-<body class="auth-page"><header class="nav"><a class="logo" href="index.html">♥ Life<span>Drop</span></a><nav><a href="index.html">Home</a><a class="active" href="signup.html">Sign Up</a><a href="admin-login.html">Admin</a><a href="dashboard.html">Dashboard</a><a class="nav-login" href="login.html">Login</a></nav></header>
-<main class="auth-wrap"><section class="auth-card wide-auth"><div class="auth-icon">+</div><p class="eyebrow">JOIN LIFEDROP</p><h1>Create your account</h1><p class="muted">Register as a user or donor for this project demo.</p><form id="signupForm"><div class="form-grid"><label>Full name<input id="name" required placeholder="Your full name"></label><label>Email<input id="email" type="email" required placeholder="you@example.com"></label><label>Phone<input id="phone" required placeholder="+91"></label><label>Blood group<select id="blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label><label>City<select id="city" required><option value="">Select city</option><option>Varanasi</option><option>Lucknow</option><option>Delhi</option><option>Prayagraj</option><option>Kanpur</option><option>Patna</option><option>Jaipur</option><option>Mumbai</option></select></label><label>Address<input id="address" required placeholder="Area / address"></label><label>Password<div class="password"><input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters"><button type="button" onclick="toggle('password')">👁</button></div></label><label>Confirm password<div class="password"><input id="confirm" type="password" required placeholder="Repeat password"><button type="button" onclick="toggle('confirm')">👁</button></div></label></div><label class="check terms"><input type="checkbox" required> I agree that this is a project/demo registration.</label><button class="btn full" type="submit">Create Account</button></form></section></main><footer>LifeDrop · Registration UI demo</footer><script src="auth.js"></script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>LifeDrop | Sign Up</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-page">
+    <header class="nav"><a class="logo" href="index.html">♥ Life<span>Drop</span></a>
+        <nav><a href="index.html">Home</a><a class="active" href="signup.html">Sign Up</a><a
+                href="admin-login.html">Admin</a><a href="dashboard.html">Dashboard</a><a class="nav-login"
+                href="login.html">Login</a></nav>
+    </header>
+    <main class="auth-wrap">
+        <section class="auth-card wide-auth">
+            <div class="auth-icon">+</div>
+            <p class="eyebrow">JOIN LIFEDROP</p>
+            <h1>Create your account</h1>
+            <p class="muted">Register as a user or donor for this project demo.</p>
+            <p class="muted small">Demo only: use fictional details, not real personal data.</p>
+            <form id="signupForm">
+                <div class="form-grid"><label>Full name<input id="name" required
+                            placeholder="Your full name"></label><label>Email<input id="email" type="email" required
+                            placeholder="you@example.com"></label><label>Phone<input id="phone" required
+                            placeholder="+91"></label><label>Blood group<select id="blood" required>
+                            <option value="">Select</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                        </select></label><label>City<select id="city" required>
+                            <option value="">Select city</option>
+                            <option>Varanasi</option>
+                            <option>Lucknow</option>
+                            <option>Delhi</option>
+                            <option>Prayagraj</option>
+                            <option>Kanpur</option>
+                            <option>Patna</option>
+                            <option>Jaipur</option>
+                            <option>Mumbai</option>
+                        </select></label><label>Area<input id="address" required
+                            placeholder="e.g. Lanka"></label><label>Password<div class="password"><input
+                                id="password" type="password" required minlength="6"
+                                placeholder="Minimum 6 characters"><button type="button"
+                                onclick="toggle('password')">👁</button></div></label><label>Confirm password<div
+                            class="password"><input id="confirm" type="password" required
+                                placeholder="Repeat password"><button type="button"
+                                onclick="toggle('confirm')">👁</button></div></label></div><label
+                    class="check terms"><input type="checkbox" required> I agree that this is a project/demo
+                    registration.</label><button class="btn full" type="submit">Create Account</button>
+            </form>
+        </section>
+    </main>
+    <footer>LifeDrop · Registration UI demo</footer>
+    <script src="auth.js"></script>
+</body>
+
+</html>
